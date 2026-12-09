@@ -30,7 +30,7 @@ export async function onRequestGet({ request, env }) {
     }
     const latest = await env.DB.prepare("SELECT payload, collected_at FROM timetable_snapshots WHERE week_start = ?").bind(weekStart).first();
     if (!latest) return json({ ok: false, error: "시간표 스냅샷이 아직 없습니다." }, 502);
-    return json({ ...JSON.parse(latest.payload), collectedAt: latest.collected_at, stale: week === 0 || stale });
+    return json({ ...JSON.parse(latest.payload), collectedAt: latest.collected_at, stale: Date.now() - new Date(latest.collected_at).getTime() > 5 * 60 * 1000 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const fallback = await env.DB.prepare("SELECT payload, collected_at FROM timetable_snapshots WHERE week_start = ?").bind(weekStart).first().catch(() => null);
