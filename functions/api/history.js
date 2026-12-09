@@ -10,7 +10,9 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to");
-  const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") || 100)));
+  const requested = Number(url.searchParams.get("limit") || 100);
+  if (!Number.isSafeInteger(requested) || requested < 1) return json({ok:false,error:"limit must be a positive integer"},400);
+  const limit = Math.min(200, requested);
   let query = "SELECT id, week_start AS weekStart, class_date AS date, weekday, period, before_subject AS beforeSubject, before_teacher AS beforeTeacher, after_subject AS afterSubject, after_teacher AS afterTeacher, detected_at AS detectedAt FROM timetable_changes";
   const conditions = [], values = [];
   if (from) { conditions.push("class_date >= ?"); values.push(from); }
