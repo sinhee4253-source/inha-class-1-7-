@@ -1,0 +1,18 @@
+{
+  "name": "인하부고 알리미 2.0",
+  "short_name": "인하부고",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "ko",
+  "theme_color": "#111d33",
+  "background_color": "#f4f7fb",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
