@@ -1,0 +1,15 @@
+{
+  "name": "inha-class-1-7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pages:dev": "wrangler pages dev .",
+    "pages:deploy": "wrangler pages deploy ."
+  },
+  "dependencies": {
+    "parse-comcigan": "1.8.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
