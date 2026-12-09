@@ -17,20 +17,20 @@ function weekStartFor(offset) {
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const week = Number(url.searchParams.get("week") || 1);
-  if (![1, 2].includes(week)) return json({ ok: false, error: "week는 1 또는 2만 허용됩니다." }, 400);
+  if (![0, 1, 2].includes(week)) return json({ ok: false, error: "week는 0, 1 또는 2만 허용됩니다." }, 400);
   const weekStart = weekStartFor(week);
   if (!env.DB) return json({ ok: false, error: "D1 데이터베이스가 연결되지 않았습니다." }, 503);
 
   try {
     const row = await env.DB.prepare("SELECT payload, collected_at FROM timetable_snapshots WHERE week_start = ?").bind(weekStart).first();
     const stale = !row || Date.now() - new Date(row.collected_at).getTime() > 5 * 60 * 1000;
-    if (stale) {
+    if (stale && week !== 0) {
       const fresh = await collectTimetable(week);
       await persistCollection(env.DB, weekStart, fresh);
     }
     const latest = await env.DB.prepare("SELECT payload, collected_at FROM timetable_snapshots WHERE week_start = ?").bind(weekStart).first();
     if (!latest) return json({ ok: false, error: "시간표 스냅샷이 아직 없습니다." }, 502);
-    return json({ ...JSON.parse(latest.payload), collectedAt: latest.collected_at });
+    return json({ ...JSON.parse(latest.payload), collectedAt: latest.collected_at, stale: week === 0 || stale });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const fallback = await env.DB.prepare("SELECT payload, collected_at FROM timetable_snapshots WHERE week_start = ?").bind(weekStart).first().catch(() => null);
